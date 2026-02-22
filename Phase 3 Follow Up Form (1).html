@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phase 3 Implementation - 4-Week Follow-Up Form</title>
+    <style>
+        :root {
+            --color-cream-50: rgba(252, 252, 249, 1);
+            --color-cream-100: rgba(255, 255, 253, 1);
+            --color-gray-200: rgba(245, 245, 245, 1);
+            --color-gray-300: rgba(167, 169, 169, 1);
+            --color-slate-500: rgba(98, 108, 113, 1);
+            --color-brown-600: rgba(94, 82, 64, 1);
+            --color-charcoal-700: rgba(31, 33, 33, 1);
+            --color-charcoal-800: rgba(38, 40, 40, 1);
+            --color-slate-900: rgba(19, 52, 59, 1);
+            --color-teal-300: rgba(50, 184, 198, 1);
+            --color-teal-500: rgba(33, 128, 141, 1);
+            --color-teal-600: rgba(29, 116, 128, 1);
+            --color-red-400: rgba(255, 84, 89, 1);
+            --color-red-500: rgba(192, 21, 47, 1);
+            --color-orange-400: rgba(230, 129, 97, 1);
+            --color-orange-500: rgba(168, 75, 47, 1);
+            --color-brown-600-rgb: 94, 82, 64;
+            --color-teal-500-rgb: 33, 128, 141;
+            --color-background: var(--color-cream-50);
+            --color-surface: var(--color-cream-100);
+            --color-text: var(--color-slate-900);
+            --color-text-secondary: var(--color-slate-500);
+            --color-primary: var(--color-teal-500);
+            --color-primary-hover: var(--color-teal-600);
+            --color-border: rgba(var(--color-brown-600-rgb), 0.2);
+            --color-secondary: rgba(var(--color-brown-600-rgb), 0.12);
+            --color-success: var(--color-teal-500);
+            --color-error: var(--color-red-500);
+            --color-warning: var(--color-orange-500);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --color-background: var(--color-charcoal-700);
+                --color-surface: var(--color-charcoal-800);
+                --color-text: var(--color-gray-200);
+                --color-text-secondary: rgba(167, 169, 169, 0.7);
+                --color-primary: var(--color-teal-300);
+                --color-border: rgba(119, 124, 124, 0.3);
+                --color-success: var(--color-teal-300);
+                --color-error: var(--color-red-400);
+                --color-warning: var(--color-orange-400);
+            }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--color-background);
+            color: var(--color-text);
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: var(--color-text-secondary);
+            font-size: 14px;
+        }
+
+        .week-selector {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .week-btn {
+            padding: 10px 20px;
+            border: 1px solid var(--color-border);
+            background: var(--color-surface);
+            color: var(--color-text);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .week-btn:hover {
+            background: var(--color-secondary);
+        }
+
+        .week-btn.active {
+            background: var(--color-primary);
+            color: white;
+            border-color: var(--color-primary);
+        }
+
+        .section {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 16px;
+        }
+
+        .section h2 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--color-text);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: var(--color-text);
+        }
+
+        .form-group input[type="text"],
+        .form-group input[type="number"],
+        .form-group input[type="date"],
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            font-size: 14px;
+            background: var(--color-background);
+            color: var(--color-text);
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: 2px solid var(--color-primary);
+            border-color: var(--color-primary);
+        }
+
+        .metric-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .metric-input {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .metric-input label {
+            font-size: 13px;
+            margin-bottom: 6px;
+            color: var(--color-text-secondary);
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 16px;
+            margin-top: 8px;
+        }
+
+        .radio-group label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 400;
+            cursor: pointer;
+        }
+
+        .radio-group input[type="radio"] {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        .actions {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            margin-top: 24px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--color-primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--color-primary-hover);
+        }
+
+        .btn-secondary {
+            background: var(--color-secondary);
+            color: var(--color-text);
+            border: 1px solid var(--color-border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--color-border);
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .status-on-track {
+            background: rgba(33, 128, 141, 0.15);
+            color: var(--color-success);
+        }
+
+        .status-at-risk {
+            background: rgba(168, 75, 47, 0.15);
+            color: var(--color-warning);
+        }
+
+        .status-delayed {
+            background: rgba(192, 21, 47, 0.15);
+            color: var(--color-error);
+        }
+
+        .summary-section {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            padding: 24px;
+            margin-top: 24px;
+            display: none;
+        }
+
+        .summary-section.show {
+            display: block;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .summary-card {
+            padding: 16px;
+            background: var(--color-background);
+            border-radius: 8px;
+            border: 1px solid var(--color-border);
+        }
+
+        .summary-card h3 {
+            font-size: 13px;
+            color: var(--color-text-secondary);
+            margin-bottom: 4px;
+            font-weight: 500;
+        }
+
+        .summary-card .value {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--color-text);
+        }
+
+        @media (max-width: 768px) {
+            .metric-row {
+                grid-template-columns: 1fr;
+            }
+
+            .week-selector {
+                flex-direction: column;
+            }
+
+            .actions {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Tagaddod Phase 3 Implementation - 4-Week Follow-Up Form</h1>
+            <p>Track progress across all four strategic priorities | February 16 - March 15, 2026</p>
+        </div>
+
+        <div class="week-selector">
+            <button class="week-btn active" onclick="selectWeek(1)">Week 1 (Feb 16-22)</button>
+            <button class="week-btn" onclick="selectWeek(2)">Week 2 (Feb 23-29)</button>
+            <button class="week-btn" onclick="selectWeek(3)">Week 3 (Mar 1-8)</button>
+            <button class="week-btn" onclick="selectWeek(4)">Week 4 (Mar 9-15)</button>
+        </div>
+
+        <form id="followUpForm">
+            <!-- Basic Information -->
+            <div class="section">
+                <h2>📋 Basic Information</h2>
+                <div class="form-group">
+                    <label for="reportDate">Report Date</label>
+                    <input type="date" id="reportDate" required>
+                </div>
+                <div class="form-group">
+                    <label for="reportedBy">Reported By</label>
+                    <input type="text" id="reportedBy" placeholder="Name and Role" required>
+                </div>
+            </div>
+
+            <!-- Priority 1: Organizational Coordination -->
+            <div class="section">
+                <h2>🤝 Priority 1: Organizational Coordination</h2>
+                
+                <div class="form-group">
+                    <label>Daily Standup Status</label>
+                    <div class="radio-group">
+                        <label><input type="radio" name="standupStatus" value="operational"> Operational</label>
+                        <label><input type="radio" name="standupStatus" value="challenges"> Has Challenges</label>
+                        <label><input type="radio" name="standupStatus" value="not-started"> Not Started</label>
+                    </div>
+                </div>
+
+                <div class="metric-row">
+                    <div class="metric-input">
+                        <label>Daily Standup Attendance (%)</label>
+                        <input type="number" id="standupAttendance" min="0" max="100" placeholder="0-100">
+                    </div>
+                    <div class="metric-input">
+                        <label>Avg Coordination Delay (hours)</label>
+                        <input type="number" id="coordDelay" step="0.5" placeholder="e.g., 2.5">
+                    </div>
+                    <div class="metric-input">
+                        <label>CBO/COO Escalations</label>
+                        <input type="number" id="escalations" min="0" placeholder="# this week">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="coordProgress">Progress & Achievements</label>
+                    <textarea id="coordProgress" placeholder="Key coordination improvements, successful resolutions, stakeholder feedback..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="coordChallenges">Challenges & Blockers</label>
+                    <textarea id="coordChallenges" placeholder="Attendance issues, decision delays, conflicts..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="coordNext">Next Week Actions</label>
+                    <textarea id="coordNext" placeholder="Planned improvements, focus areas..."></textarea>
+                </div>
+            </div>
+
+            <!-- Priority 2: Fleet GPS -->
+            <div class="section">
+                <h2>🚗 Priority 2: Fleet GPS Tracking & Route Optimization</h2>
+                
+                <div class="form-group">
+                    <label>Implementation Stage</label>
+                    <div class="radio-group">
+                        <label><input type="radio" name="gpsStage" value="procurement"> Procurement</label>
+                        <label><input type="radio" name="gpsStage" value="installation"> Installation</label>
+                        <label><input type="radio" name="gpsStage" value="training"> Training</label>
+                        <label><input type="radio" name="gpsStage" value="operational"> Operational</label>
+                    </div>
+                </div>
+
+                <div class="metric-row">
+                    <div class="metric-input">
+                        <label>Vehicles GPS-Enabled</label>
+                        <input type="number" id="gpsVehicles" min="0" max="70" placeholder="0-70">
+                    </div>
+                    <div class="metric-input">
+                        <label>Contract Status</label>
+                        <select id="gpsContract">
+                            <option value="">Select status</option>
+                            <option value="negotiating">Negotiating</option>
+                            <option value="signed">Signed</option>
+                            <option value="active">Active</option>
+                        </select>
+                    </div>
+                    <div class="metric-input">
+                        <label>User Training Complete?</label>
+                        <div class="radio-group">
+                            <label><input type="radio" name="gpsTraining" value="yes"> Yes</label>
+                            <label><input type="radio" name="gpsTraining" value="no"> No</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="gpsProgress">Progress & Achievements</label>
+                    <textarea id="gpsProgress" placeholder="Contract milestones, installation progress, dashboard setup, early results..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="gpsChallenges">Challenges & Blockers</label>
+                    <textarea id="gpsChallenges" placeholder="Vendor delays, installation issues, user adoption resistance..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="gpsNext">Next Week Actions</label>
+                    <textarea id="gpsNext" placeholder="Installation schedule, training plans, baseline data collection..."></textarea>
+                </div>
+            </div>
+
+            <!-- Priority 3: Warehouse & WMS -->
+            <div class="section">
+                <h2>🏭 Priority 3: Warehouse Capacity & WMS</h2>
+                
+                <div class="form-group">
+                    <label>WMS Implementation Stage</label>
+                    <div class="radio-group">
+                        <label><input type="radio" name="wmsStage" value="selection"> Vendor Selection</label>
+                        <label><input type="radio" name="wmsStage" value="configuration"> Configuration</label>
+                        <label><input type="radio" name="wmsStage" value="testing"> Testing</label>
+                        <label><input type="radio" name="wmsStage" value="live"> Go-Live</label>
+                    </div>
+                </div>
+
+                <div class="metric-row">
+                    <div class="metric-input">
+                        <label>Capacity Utilization (%)</label>
+                        <input type="number" id="warehouseCapacity" min="0" max="100" placeholder="Baseline: 70%">
+                    </div>
+                    <div class="metric-input">
+                        <label>Inventory Accuracy (%)</label>
+                        <input type="number" id="inventoryAccuracy" min="0" max="100" placeholder="Baseline: 90%">
+                    </div>
+                    <div class="metric-input">
+                        <label>Processing Dwell Time (hrs)</label>
+                        <input type="number" id="dwellTime" step="0.5" placeholder="Baseline: 6">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Quick-Wins Completed</label>
+                    <div style="margin-top: 8px;">
+                        <label style="display: block; margin-bottom: 6px;">
+                            <input type="checkbox" id="quickWin1" style="margin-right: 6px;">
+                            Vertical storage optimization
+                        </label>
+                        <label style="display: block; margin-bottom: 6px;">
+                            <input type="checkbox" id="quickWin2" style="margin-right: 6px;">
+                            Cloud inventory system setup
+                        </label>
+                        <label style="display: block; margin-bottom: 6px;">
+                            <input type="checkbox" id="quickWin3" style="margin-right: 6px;">
+                            FIFO process enforcement
+                        </label>
+                        <label style="display: block;">
+                            <input type="checkbox" id="quickWin4" style="margin-right: 6px;">
+                            Equipment procurement initiated
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="warehouseProgress">Progress & Achievements</label>
+                    <textarea id="warehouseProgress" placeholder="WMS selection, capacity improvements, equipment installation, staff training..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="warehouseChallenges">Challenges & Blockers</label>
+                    <textarea id="warehouseChallenges" placeholder="Implementation delays, data migration issues, user adoption..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="warehouseNext">Next Week Actions</label>
+                    <textarea id="warehouseNext" placeholder="Configuration milestones, training schedule, equipment installation..."></textarea>
+                </div>
+            </div>
+
+            <!-- Priority 4: Strategic Partnerships -->
+            <div class="section">
+                <h2>🤝 Priority 4: Strategic Partnerships</h2>
+                
+                <div class="form-group">
+                    <label>Partnership Development Stage</label>
+                    <div class="radio-group">
+                        <label><input type="radio" name="partnerStage" value="mapping"> Ecosystem Mapping</label>
+                        <label><input type="radio" name="partnerStage" value="outreach"> Partner Outreach</label>
+                        <label><input type="radio" name="partnerStage" value="negotiation"> Negotiation</label>
+                        <label><input type="radio" name="partnerStage" value="pilot"> Pilot Launch</label>
+                    </div>
+                </div>
+
+                <div class="metric-row">
+                    <div class="metric-input">
+                        <label>Partners Identified</label>
+                        <input type="number" id="partnersIdentified" min="0" placeholder="Target: 8-12">
+                    </div>
+                    <div class="metric-input">
+                        <label>Meetings Completed</label>
+                        <input type="number" id="partnerMeetings" min="0" placeholder="# this week">
+                    </div>
+                    <div class="metric-input">
+                        <label>Agreements in Progress</label>
+                        <input type="number" id="agreementsProgress" min="0" placeholder="# partners">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="partnerList">Key Partner Organizations Engaged</label>
+                    <textarea id="partnerList" placeholder="List partner names, types (cross-material/geographic/resource-sharing), and status..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="partnerProgress">Progress & Achievements</label>
+                    <textarea id="partnerProgress" placeholder="Ecosystem mapping findings, partnership discussions, agreement milestones..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="partnerChallenges">Challenges & Blockers</label>
+                    <textarea id="partnerChallenges" placeholder="Partner identification difficulties, negotiation issues, timing misalignment..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="partnerNext">Next Week Actions</label>
+                    <textarea id="partnerNext" placeholder="Scheduled meetings, proposal development, pilot preparation..."></textarea>
+                </div>
+            </div>
+
+            <!-- Overall Assessment -->
+            <div class="section">
+                <h2>📊 Overall Month 1 Assessment</h2>
+                
+                <div class="form-group">
+                    <label for="overallStatus">Overall Implementation Status</label>
+                    <select id="overallStatus" required>
+                        <option value="">Select status</option>
+                        <option value="on-track">On Track - Meeting Week Targets</option>
+                        <option value="minor-delays">Minor Delays - Recoverable</option>
+                        <option value="at-risk">At Risk - Requires Intervention</option>
+                        <option value="critical">Critical - Major Blockers</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="topWins">Top 3 Wins This Week</label>
+                    <textarea id="topWins" placeholder="Biggest achievements and positive developments..." required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="topBlockers">Top 3 Blockers/Risks</label>
+                    <textarea id="topBlockers" placeholder="Critical challenges requiring escalation or support..." required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="executiveSupport">Executive Support Needed</label>
+                    <textarea id="executiveSupport" placeholder="Decisions, resources, or interventions needed from CBO/COO/CEO..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="additionalNotes">Additional Notes & Observations</label>
+                    <textarea id="additionalNotes" placeholder="Any other relevant information, stakeholder feedback, emerging opportunities..."></textarea>
+                </div>
+            </div>
+
+            <div class="actions">
+                <button type="button" class="btn btn-secondary" onclick="resetForm()">Reset Form</button>
+                <button type="button" class="btn btn-secondary" onclick="exportToExcel()">Export to Excel</button>
+                <button type="button" class="btn btn-secondary" onclick="exportToWord()">Export to Word</button>
+                <button type="button" class="btn btn-primary" onclick="generateSummary()">Generate Summary Report</button>
+            </div>
+        </form>
+
+        <!-- Summary Section -->
+        <div class="summary-section" id="summarySection">
+            <h2>📈 Weekly Summary Report</h2>
+            <div class="summary-grid" id="summaryGrid"></div>
+            <div id="summaryText"></div>
+            <div class="actions">
+                <button type="button" class="btn btn-secondary" onclick="printSummary()">Print Report</button>
+                <button type="button" class="btn btn-secondary" onclick="exportSummaryToWord()">Download as Word</button>
+                <button type="button" class="btn btn-primary" onclick="exportSummaryToExcel()">Download as Excel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentWeek = 1;
+        let formData = {};
+
+        function selectWeek(week) {
+            currentWeek = week;
+            document.querySelectorAll('.week-btn').forEach((btn, index) => {
+                btn.classList.toggle('active', index + 1 === week);
+            });
+            
+            // Load saved data for this week if exists
+            const savedData = localStorage.getItem(`week${week}Data`);
+            if (savedData) {
+                loadFormData(JSON.parse(savedData));
+            } else {
+                resetForm();
+            }
+        }
+
+        function saveCurrentWeek() {
+            const data = {
+                week: currentWeek,
+                reportDate: document.getElementById('reportDate').value,
+                reportedBy: document.getElementById('reportedBy').value,
+                priority1: {
+                    standupStatus: document.querySelector('input[name="standupStatus"]:checked')?.value,
+                    standupAttendance: document.getElementById('standupAttendance').value,
+                    coordDelay: document.getElementById('coordDelay').value,
+                    escalations: document.getElementById('escalations').value,
+                    progress: document.getElementById('coordProgress').value,
+                    challenges: document.getElementById('coordChallenges').value,
+                    next: document.getElementById('coordNext').value
+                },
+                priority2: {
+                    gpsStage: document.querySelector('input[name="gpsStage"]:checked')?.value,
+                    gpsVehicles: document.getElementById('gpsVehicles').value,
+                    gpsContract: document.getElementById('gpsContract').value,
+                    gpsTraining: document.querySelector('input[name="gpsTraining"]:checked')?.value,
+                    progress: document.getElementById('gpsProgress').value,
+                    challenges: document.getElementById('gpsChallenges').value,
+                    next: document.getElementById('gpsNext').value
+                },
+                priority3: {
+                    wmsStage: document.querySelector('input[name="wmsStage"]:checked')?.value,
+                    warehouseCapacity: document.getElementById('warehouseCapacity').value,
+                    inventoryAccuracy: document.getElementById('inventoryAccuracy').value,
+                    dwellTime: document.getElementById('dwellTime').value,
+                    quickWins: {
+                        win1: document.getElementById('quickWin1').checked,
+                        win2: document.getElementById('quickWin2').checked,
+                        win3: document.getElementById('quickWin3').checked,
+                        win4: document.getElementById('quickWin4').checked
+                    },
+                    progress: document.getElementById('warehouseProgress').value,
+                    challenges: document.getElementById('warehouseChallenges').value,
+                    next: document.getElementById('warehouseNext').value
+                },
+                priority4: {
+                    partnerStage: document.querySelector('input[name="partnerStage"]:checked')?.value,
+                    partnersIdentified: document.getElementById('partnersIdentified').value,
+                    partnerMeetings: document.getElementById('partnerMeetings').value,
+                    agreementsProgress: document.getElementById('agreementsProgress').value,
+                    partnerList: document.getElementById('partnerList').value,
+                    progress: document.getElementById('partnerProgress').value,
+                    challenges: document.getElementById('partnerChallenges').value,
+                    next: document.getElementById('partnerNext').value
+                },
+                overall: {
+                    status: document.getElementById('overallStatus').value,
+                    topWins: document.getElementById('topWins').value,
+                    topBlockers: document.getElementById('topBlockers').value,
+                    executiveSupport: document.getElementById('executiveSupport').value,
+                    additionalNotes: document.getElementById('additionalNotes').value
+                }
+            };
+            
+            localStorage.setItem(`week${currentWeek}Data`, JSON.stringify(data));
+            formData[`week${currentWeek}`] = data;
+            return data;
+        }
+
+        function loadFormData(data) {
+            if (!data) return;
+            
+            document.getElementById('reportDate').value = data.reportDate || '';
+            document.getElementById('reportedBy').value = data.reportedBy || '';
+            
+            // Priority 1
+            if (data.priority1?.standupStatus) {
+                const radio = document.querySelector(`input[name="standupStatus"][value="${data.priority1.standupStatus}"]`);
+                if (radio) radio.checked = true;
+            }
+            document.getElementById('standupAttendance').value = data.priority1?.standupAttendance || '';
+            document.getElementById('coordDelay').value = data.priority1?.coordDelay || '';
+            document.getElementById('escalations').value = data.priority1?.escalations || '';
+            document.getElementById('coordProgress').value = data.priority1?.progress || '';
+            document.getElementById('coordChallenges').value = data.priority1?.challenges || '';
+            document.getElementById('coordNext').value = data.priority1?.next || '';
+            
+            // Priority 2
+            if (data.priority2?.gpsStage) {
+                const radio = document.querySelector(`input[name="gpsStage"][value="${data.priority2.gpsStage}"]`);
+                if (radio) radio.checked = true;
+            }
+            document.getElementById('gpsVehicles').value = data.priority2?.gpsVehicles || '';
+            document.getElementById('gpsContract').value = data.priority2?.gpsContract || '';
+            if (data.priority2?.gpsTraining) {
+                const radio = document.querySelector(`input[name="gpsTraining"][value="${data.priority2.gpsTraining}"]`);
+                if (radio) radio.checked = true;
+            }
+            document.getElementById('gpsProgress').value = data.priority2?.progress || '';
+            document.getElementById('gpsChallenges').value = data.priority2?.challenges || '';
+            document.getElementById('gpsNext').value = data.priority2?.next || '';
+            
+            // Priority 3
+            if (data.priority3?.wmsStage) {
+                const radio = document.querySelector(`input[name="wmsStage"][value="${data.priority3.wmsStage}"]`);
+                if (radio) radio.checked = true;
+            }
+            document.getElementById('warehouseCapacity').value = data.priority3?.warehouseCapacity || '';
+            document.getElementById('inventoryAccuracy').value = data.priority3?.inventoryAccuracy || '';
+            document.getElementById('dwellTime').value = data.priority3?.dwellTime || '';
+            if (data.priority3?.quickWins) {
+                document.getElementById('quickWin1').checked = data.priority3.quickWins.win1 || false;
+                document.getElementById('quickWin2').checked = data.priority3.quickWins.win2 || false;
+                document.getElementById('quickWin3').checked = data.priority3.quickWins.win3 || false;
+                document.getElementById('quickWin4').checked = data.priority3.quickWins.win4 || false;
+            }
+            document.getElementById('warehouseProgress').value = data.priority3?.progress || '';
+            document.getElementById('warehouseChallenges').value = data.priority3?.challenges || '';
+            document.getElementById('warehouseNext').value = data.priority3?.next || '';
+            
+            // Priority 4
+            if (data.priority4?.partnerStage) {
+                const radio = document.querySelector(`input[name="partnerStage"][value="${data.priority4.partnerStage}"]`);
+                if (radio) radio.checked = true;
+            }
+            document.getElementById('partnersIdentified').value = data.priority4?.partnersIdentified || '';
+            document.getElementById('partnerMeetings').value = data.priority4?.partnerMeetings || '';
+            document.getElementById('agreementsProgress').value = data.priority4?.agreementsProgress || '';
+            document.getElementById('partnerList').value = data.priority4?.partnerList || '';
+            document.getElementById('partnerProgress').value = data.priority4?.progress || '';
+            document.getElementById('partnerChallenges').value = data.priority4?.challenges || '';
+            document.getElementById('partnerNext').value = data.priority4?.next || '';
+            
+            // Overall
+            document.getElementById('overallStatus').value = data.overall?.status || '';
+            document.getElementById('topWins').value = data.overall?.topWins || '';
+            document.getElementById('topBlockers').value = data.overall?.topBlockers || '';
+            document.getElementById('executiveSupport').value = data.overall?.executiveSupport || '';
+            document.getElementById('additionalNotes').value = data.overall?.additionalNotes || '';
+        }
+
+        function resetForm() {
+            document.getElementById('followUpForm').reset();
+            document.getElementById('summarySection').classList.remove('show');
+        }
+
+        function exportToExcel() {
+            const data = saveCurrentWeek();
+            
+            // Create Excel-compatible CSV with proper formatting
+            let csv = '\uFEFF'; // UTF-8 BOM for Excel compatibility
+            csv += 'TAGADDOD PHASE 3 IMPLEMENTATION - WEEK ' + currentWeek + ' FOLLOW-UP REPORT\n\n';
+            
+            csv += 'BASIC INFORMATION\n';
+            csv += 'Report Date,' + data.reportDate + '\n';
+            csv += 'Reported By,' + data.reportedBy + '\n';
+            csv += 'Week,' + currentWeek + ' of 4\n\n';
+            
+            csv += 'PRIORITY 1: ORGANIZATIONAL COORDINATION\n';
+            csv += 'Metric,Value\n';
+            csv += 'Daily Standup Status,' + (data.priority1.standupStatus || 'N/A') + '\n';
+            csv += 'Attendance (%),' + (data.priority1.standupAttendance || 'N/A') + '\n';
+            csv += 'Avg Coordination Delay (hours),' + (data.priority1.coordDelay || 'N/A') + '\n';
+            csv += 'CBO/COO Escalations,' + (data.priority1.escalations || 'N/A') + '\n';
+            csv += 'Progress,"' + (data.priority1.progress || '').replace(/"/g, '""') + '"\n';
+            csv += 'Challenges,"' + (data.priority1.challenges || '').replace(/"/g, '""') + '"\n';
+            csv += 'Next Week Actions,"' + (data.priority1.next || '').replace(/"/g, '""') + '"\n\n';
+            
+            csv += 'PRIORITY 2: FLEET GPS TRACKING & ROUTE OPTIMIZATION\n';
+            csv += 'Metric,Value\n';
+            csv += 'Implementation Stage,' + (data.priority2.gpsStage || 'N/A') + '\n';
+            csv += 'GPS-Enabled Vehicles,' + (data.priority2.gpsVehicles || '0') + '\n';
+            csv += 'Contract Status,' + (data.priority2.gpsContract || 'N/A') + '\n';
+            csv += 'Training Complete,' + (data.priority2.gpsTraining || 'N/A') + '\n';
+            csv += 'Progress,"' + (data.priority2.progress || '').replace(/"/g, '""') + '"\n';
+            csv += 'Challenges,"' + (data.priority2.challenges || '').replace(/"/g, '""') + '"\n';
+            csv += 'Next Week Actions,"' + (data.priority2.next || '').replace(/"/g, '""') + '"\n\n';
+            
+            csv += 'PRIORITY 3: WAREHOUSE CAPACITY & WMS\n';
+            csv += 'Metric,Value\n';
+            csv += 'WMS Implementation Stage,' + (data.priority3.wmsStage || 'N/A') + '\n';
+            csv += 'Capacity Utilization (%),' + (data.priority3.warehouseCapacity || '70') + '\n';
+            csv += 'Inventory Accuracy (%),' + (data.priority3.inventoryAccuracy || '90') + '\n';
+            csv += 'Processing Dwell Time (hours),' + (data.priority3.dwellTime || '6') + '\n';
+            csv += 'Quick-Win 1: Vertical Storage,' + (data.priority3.quickWins?.win1 ? 'Completed' : 'Pending') + '\n';
+            csv += 'Quick-Win 2: Cloud Inventory,' + (data.priority3.quickWins?.win2 ? 'Completed' : 'Pending') + '\n';
+            csv += 'Quick-Win 3: FIFO Process,' + (data.priority3.quickWins?.win3 ? 'Completed' : 'Pending') + '\n';
+            csv += 'Quick-Win 4: Equipment Procurement,' + (data.priority3.quickWins?.win4 ? 'Completed' : 'Pending') + '\n';
+            csv += 'Progress,"' + (data.priority3.progress || '').replace(/"/g, '""') + '"\n';
+            csv += 'Challenges,"' + (data.priority3.challenges || '').replace(/"/g, '""') + '"\n';
+            csv += 'Next Week Actions,"' + (data.priority3.next || '').replace(/"/g, '""') + '"\n\n';
+            
+            csv += 'PRIORITY 4: STRATEGIC PARTNERSHIPS\n';
+            csv += 'Metric,Value\n';
+            csv += 'Partnership Development Stage,' + (data.priority4.partnerStage || 'N/A') + '\n';
+            csv += 'Partners Identified,' + (data.priority4.partnersIdentified || '0') + '\n';
+            csv += 'Meetings Completed,' + (data.priority4.partnerMeetings || '0') + '\n';
+            csv += 'Agreements in Progress,' + (data.priority4.agreementsProgress || '0') + '\n';
+            csv += 'Partner Organizations,"' + (data.priority4.partnerList || '').replace(/"/g, '""') + '"\n';
+            csv += 'Progress,"' + (data.priority4.progress || '').replace(/"/g, '""') + '"\n';
+            csv += 'Challenges,"' + (data.priority4.challenges || '').replace(/"/g, '""') + '"\n';
+            csv += 'Next Week Actions,"' + (data.priority4.next || '').replace(/"/g, '""') + '"\n\n';
+            
+            csv += 'OVERALL ASSESSMENT\n';
+            csv += 'Metric,Value\n';
+            csv += 'Overall Status,' + (data.overall.status || 'N/A') + '\n';
+            csv += 'Top 3 Wins,"' + (data.overall.topWins || '').replace(/"/g, '""') + '"\n';
+            csv += 'Top 3 Blockers,"' + (data.overall.topBlockers || '').replace(/"/g, '""') + '"\n';
+            csv += 'Executive Support Needed,"' + (data.overall.executiveSupport || '').replace(/"/g, '""') + '"\n';
+            csv += 'Additional Notes,"' + (data.overall.additionalNotes || '').replace(/"/g, '""') + '"\n';
+            
+            const blob = new Blob([csv], {type: 'text/csv;charset=utf-8;'});
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `Tagaddod-Phase3-Week${currentWeek}-${data.reportDate || 'report'}.csv`;
+            link.click();
+        }
+
+        function exportToWord() {
+            const data = saveCurrentWeek();
+            
+            // Create HTML content for Word document
+            let html = `
+                <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+                <head><meta charset='utf-8'><title>Tagaddod Phase 3 Week ${currentWeek} Report</title></head>
+                <body style='font-family: Calibri, Arial, sans-serif; font-size: 11pt; line-height: 1.5;'>
+                    <h1 style='color: #13343B; border-bottom: 3px solid #21808D;'>TAGADDOD PHASE 3 IMPLEMENTATION</h1>
+                    <h2 style='color: #21808D;'>Week ${currentWeek} Follow-Up Report</h2>
+                    
+                    <table style='width: 100%; margin: 20px 0; border-collapse: collapse;'>
+                        <tr>
+                            <td style='padding: 8px; background: #f5f5f5; font-weight: bold; width: 150px;'>Report Date:</td>
+                            <td style='padding: 8px;'>${data.reportDate || 'N/A'}</td>
+                        </tr>
+                        <tr>
+                            <td style='padding: 8px; background: #f5f5f5; font-weight: bold;'>Reported By:</td>
+                            <td style='padding: 8px;'>${data.reportedBy || 'N/A'}</td>
+                        </tr>
+                        <tr>
+                            <td style='padding: 8px; background: #f5f5f5; font-weight: bold;'>Week:</td>
+                            <td style='padding: 8px;'>${currentWeek} of 4</td>
+                        </tr>
+                        <tr>
+                            <td style='padding: 8px; background: #f5f5f5; font-weight: bold;'>Overall Status:</td>
+                            <td style='padding: 8px;'><strong>${data.overall.status || 'N/A'}</strong></td>
+                        </tr>
+                    </table>
+                    
+                    <h2 style='color: #21808D; margin-top: 30px;'>🤝 Priority 1: Organizational Coordination</h2>
+                    <table style='width: 100%; border-collapse: collapse; margin-bottom: 20px;'>
+                        <tr>
+                            <td style='padding: 8px; background: #f5f5f5; font-weight: bold; width: 40%;'>Daily Standup Status:</td>
+                            <td style='padding: 8px; border: 1px solid #ddd;'>${data.priority1.standupStatus || 'N/A'}</td>
+                        </tr>
+                        <tr>
+                            <td style='padding: 8px; background: #f5f5f5; font-weight: bold;'>Attendance (%):</td>
+                            <td style='padding: 8px; border: 1px solid #ddd;'>${data.priority1.standupAttendance || 'N/A'}</td>
+                        </tr>
+                        <tr>
+                            <td style='padding: 8px; background: #f5f5f5; font-weight: bold;'>Avg Coordination Delay (hours):</td>
+                            <td style='padding: 8px; border: 1px solid #ddd;'>${data.priority1.coordDelay || 'N/A'}</td>
+                        </tr>
+                        <tr>
+                            <td style='padding: 8px; background: #f5f5f5; font-weight: bold;'>CBO/COO Escalations:</td>
+                            <td style='padding: 8px; border: 1px solid #ddd;'>${data.priority1.escalations || 'N/A'}</td>
+                        </tr>
+                    </table>
+                    <p><strong>Progress & Achievements:</strong><br/>${(data.priority1.progress || 'N/A').replace(/\n/g, '<br/>')}</p>
+                    <p><strong>Challenges & Blockers:</strong><br/>${(data.priority1.challenges || 'N/A').replace(/\n/g, '<br/>')}</p>
+                    <p><strong>Next Week Actions:</strong><br/>${(data.priority1.next || 'N/A').replace(/\n/g, '<br/>')}</p>
+                    
+                    <h2 style='color: #21808D; margin-top: 30px;'>🚗 Priority 2: Fleet GPS Tracking & Route Optimization</h2>
+                    <table style='width: 100%; border-collapse: collapse; margin-bottom: 20px;'>
+                        <tr>
+                            <td style='padding: 8px; background: #f5f5f5; font-weight: bold; width: 40%;'>Implementation Stage:</td>
+                            <td style='padding: 8px; border: 1px solid #ddd;'>${data.priority2.gpsStage || 'N/A'}</td>
+                        </tr>
+                        <tr>
+                            <td style='padding: 8px; background: #f5f5f5; font-weight: bold;'>GPS-Enabled Vehicles:</td>
+                            <td style='padding: 8px; border: 1px solid #ddd;'>${data.priority2.gpsVehicles || '0'}</td>
+                        </tr>
+                        <tr>
+                            <td style='padding: 8px; background: #f5f5f5; font-weight: bold;'>Contract Status:</td>
+                            <td style='padding: 8px; border: 1px solid #ddd;'>${data.priority2.gpsContract || 'N/A'}</td>
+                        </tr>
+                        <tr>
+                            <td style='padding: 8px; background: #f5f5f5; font-weight: bold;'>Training Complete:</td>
+                            <td style='padding: 8px; border: 1px solid #ddd;'>${data.priority2.gpsTraining || 'N/A'}</td>
+                        </tr>
+                    </table>
+                    <p><strong>Progress & Achievements:</strong><br/>${(data.priority2.progress || 'N/A').replace(/\n/g, '<br/>')}</p>
+                    <p><strong>Challenges & Blockers:</strong><br/>${(data.priority2.challenges || 'N/A').replace(/\n/g, '<br/>')}</p>
+                    <p><strong>Next Week Actions:</strong><br/>${(data.priority2.next || 'N/A').replace(/\n/g, '<br/>')}</p>
+                    
+                    <h2 style='color: #21808D; margin-top: 30px;'>🏭 Priority 3: Warehouse Capacity & WMS</h2>
+                    <table style='width: 100%; border-collapse: collapse; margin-bottom: 20px;'>
+                        <tr>
+                            <td style='padding: 8px; background: #f5f5f5; font-weight: bold; width: 40%;'>WMS Implementation Stage:</td>
+                            <td style='padding: 8px; border: 1px solid #ddd;'>${data.priority3.wmsStage || 'N/A'}</td>
+                        </tr>
+                        <tr>
+                            <td style='padding: 8px; background: #f5f5f5; font-weight: bold;'>Capacity Utilization (%):</td>
+                            <td style='padding: 8px; border: 1px solid #ddd;'>${data.priority3.warehouseCapacity || '70'}</td>
+                        </tr>
+                        <tr>
+                            <td style='padding: 8px; background: #f5f5f5; font-weight: bold;'>Inventory Accuracy (%):</td>
+                            <td style='padding: 8px; border: 1px solid #ddd;'>${data.priority3.inventoryAccuracy || '90'}</td>
+                        </tr>
+                        <tr>
+                            <td style='padding: 8px; background: #f5f5f5; font-weight: bold;'>Processing Dwell Time (hours):</td>
+                            <td style='padding: 8px; border: 1px solid #ddd;'>${data.priority3.dwellTime || '6'}</td>
+                        </tr>
+                    </table>
+                    <p><strong>Quick-Wins Status:</strong></p>
+                    <ul>
+                        <li>Vertical Storage: ${data.priority3.quickWins?.win1 ? '✓ Completed' : '○ Pending'}</li>
+                        <li>Cloud Inventory System: ${data.priority3.quickWins?.win2 ? '✓ Completed' : '○ Pending'}</li>
+                        <li>FIFO Process: ${data.priority3.quickWins?.win3 ? '✓ Completed' : '○ Pending'}</li>
+                        <li>Equipment Procurement: ${data.priority3.quickWins?.win4 ? '✓ Completed' : '○ Pending'}</li>
+                    </ul>
+                    <p><strong>Progress & Achievements:</strong><br/>${(data.priority3.progress || 'N/A').replace(/\n/g, '<br/>')}</p>
+                    <p><strong>Challenges & Blockers:</strong><br/>${(data.priority3.challenges || 'N/A').replace(/\n/g, '<br/>')}</p>
+                    <p><strong>Next Week Actions:</strong><br/>${(data.priority3.next || 'N/A').replace(/\n/g, '<br/>')}</p>
+                    
+                    <h2 style='color: #21808D; margin-top: 30px;'>🤝 Priority 4: Strategic Partnerships</h2>
+                    <table style='width: 100%; border-collapse: collapse; margin-bottom: 20px;'>
+                        <tr>
+                            <td style='padding: 8px; background: #f5f5f5; font-weight: bold; width: 40%;'>Partnership Development Stage:</td>
+                            <td style='padding: 8px; border: 1px solid #ddd;'>${data.priority4.partnerStage || 'N/A'}</td>
+                        </tr>
+                        <tr>
+                            <td style='padding: 8px; background: #f5f5f5; font-weight: bold;'>Partners Identified:</td>
+                            <td style='padding: 8px; border: 1px solid #ddd;'>${data.priority4.partnersIdentified || '0'}</td>
+                        </tr>
+                        <tr>
+                            <td style='padding: 8px; background: #f5f5f5; font-weight: bold;'>Meetings Completed:</td>
+                            <td style='padding: 8px; border: 1px solid #ddd;'>${data.priority4.partnerMeetings || '0'}</td>
+                        </tr>
+                        <tr>
+                            <td style='padding: 8px; background: #f5f5f5; font-weight: bold;'>Agreements in Progress:</td>
+                            <td style='padding: 8px; border: 1px solid #ddd;'>${data.priority4.agreementsProgress || '0'}</td>
+                        </tr>
+                    </table>
+                    <p><strong>Partner Organizations:</strong><br/>${(data.priority4.partnerList || 'N/A').replace(/\n/g, '<br/>')}</p>
+                    <p><strong>Progress & Achievements:</strong><br/>${(data.priority4.progress || 'N/A').replace(/\n/g, '<br/>')}</p>
+                    <p><strong>Challenges & Blockers:</strong><br/>${(data.priority4.challenges || 'N/A').replace(/\n/g, '<br/>')}</p>
+                    <p><strong>Next Week Actions:</strong><br/>${(data.priority4.next || 'N/A').replace(/\n/g, '<br/>')}</p>
+                    
+                    <h2 style='color: #21808D; margin-top: 30px;'>📊 Overall Assessment</h2>
+                    <p><strong>Top 3 Wins This Week:</strong><br/>${(data.overall.topWins || 'N/A').replace(/\n/g, '<br/>')}</p>
+                    <p><strong>Top 3 Blockers/Risks:</strong><br/>${(data.overall.topBlockers || 'N/A').replace(/\n/g, '<br/>')}</p>
+                    <p><strong>Executive Support Needed:</strong><br/>${(data.overall.executiveSupport || 'N/A').replace(/\n/g, '<br/>')}</p>
+                    <p><strong>Additional Notes:</strong><br/>${(data.overall.additionalNotes || 'N/A').replace(/\n/g, '<br/>')}</p>
+                </body>
+                </html>
+            `;
+            
+            const blob = new Blob(['\ufeff', html], {
+                type: 'application/msword'
+            });
+            
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `Tagaddod-Phase3-Week${currentWeek}-${data.reportDate || 'report'}.doc`;
+            link.click();
+        }
+
+        function exportSummaryToWord() {
+            const data = formData[`week${currentWeek}`] || saveCurrentWeek();
+            
+            let html = `
+                <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+                <head><meta charset='utf-8'><title>Tagaddod Phase 3 Week ${currentWeek} Summary</title></head>
+                <body style='font-family: Calibri, Arial, sans-serif; font-size: 11pt;'>
+                    <h1 style='color: #13343B;'>EXECUTIVE SUMMARY - WEEK ${currentWeek}</h1>
+                    <p><strong>Report Date:</strong> ${data.reportDate}</p>
+                    <p><strong>Reported By:</strong> ${data.reportedBy}</p>
+                    <p><strong>Overall Status:</strong> ${data.overall.status}</p>
+                    
+                    <h2 style='color: #21808D;'>Priority Highlights</h2>
+                    <ul>
+                        <li><strong>Coordination:</strong> ${data.priority1.standupAttendance || 'N/A'}% attendance, ${data.priority1.coordDelay || 'N/A'} hrs avg delay</li>
+                        <li><strong>GPS Fleet:</strong> ${data.priority2.gpsVehicles || '0'} vehicles equipped, ${data.priority2.gpsStage || 'N/A'} stage</li>
+                        <li><strong>Warehouse:</strong> ${data.priority3.warehouseCapacity || 'N/A'}% capacity, ${data.priority3.wmsStage || 'N/A'} stage</li>
+                        <li><strong>Partnerships:</strong> ${data.priority4.partnersIdentified || '0'} partners mapped, ${data.priority4.partnerMeetings || '0'} meetings</li>
+                    </ul>
+                    
+                    <h2 style='color: #21808D;'>Top Wins</h2>
+                    <p>${(data.overall.topWins || 'N/A').replace(/\n/g, '<br/>')}</p>
+                    
+                    <h2 style='color: #21808D;'>Top Blockers</h2>
+                    <p>${(data.overall.topBlockers || 'N/A').replace(/\n/g, '<br/>')}</p>
+                    
+                    ${data.overall.executiveSupport ? `<h2 style='color: #21808D;'>Executive Support Needed</h2><p>${data.overall.executiveSupport.replace(/\n/g, '<br/>')}</p>` : ''}
+                </body>
+                </html>
+            `;
+            
+            const blob = new Blob(['\ufeff', html], {type: 'application/msword'});
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `Tagaddod-Phase3-Week${currentWeek}-Summary-${data.reportDate}.doc`;
+            link.click();
+        }
+
+        function exportSummaryToExcel() {
+            const data = formData[`week${currentWeek}`] || saveCurrentWeek();
+            
+            let csv = '\uFEFF';
+            csv += 'EXECUTIVE SUMMARY - WEEK ' + currentWeek + '\n\n';
+            csv += 'Report Date,' + data.reportDate + '\n';
+            csv += 'Reported By,' + data.reportedBy + '\n';
+            csv += 'Overall Status,' + data.overall.status + '\n\n';
+            
+            csv += 'PRIORITY HIGHLIGHTS\n';
+            csv += 'Priority,Key Metrics\n';
+            csv += 'Coordination,' + data.priority1.standupAttendance + '% attendance / ' + data.priority1.coordDelay + ' hrs delay\n';
+            csv += 'GPS Fleet,' + data.priority2.gpsVehicles + ' vehicles / ' + data.priority2.gpsStage + ' stage\n';
+            csv += 'Warehouse,' + data.priority3.warehouseCapacity + '% capacity / ' + data.priority3.wmsStage + ' stage\n';
+            csv += 'Partnerships,' + data.priority4.partnersIdentified + ' partners / ' + data.priority4.partnerMeetings + ' meetings\n\n';
+            
+            csv += 'TOP WINS\n';
+            csv += '"' + (data.overall.topWins || '').replace(/"/g, '""') + '"\n\n';
+            
+            csv += 'TOP BLOCKERS\n';
+            csv += '"' + (data.overall.topBlockers || '').replace(/"/g, '""') + '"\n\n';
+            
+            if (data.overall.executiveSupport) {
+                csv += 'EXECUTIVE SUPPORT NEEDED\n';
+                csv += '"' + data.overall.executiveSupport.replace(/"/g, '""') + '"\n';
+            }
+            
+            const blob = new Blob([csv], {type: 'text/csv;charset=utf-8;'});
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `Tagaddod-Phase3-Week${currentWeek}-Summary-${data.reportDate}.csv`;
+            link.click();
+        }
+
+        function generateSummary() {
+            const data = saveCurrentWeek();
+            
+            // Generate summary cards
+            const summaryGrid = document.getElementById('summaryGrid');
+            summaryGrid.innerHTML = `
+                <div class="summary-card">
+                    <h3>Week</h3>
+                    <div class="value">${currentWeek} of 4</div>
+                </div>
+                <div class="summary-card">
+                    <h3>GPS Vehicles</h3>
+                    <div class="value">${data.priority2.gpsVehicles || '0'}</div>
+                </div>
+                <div class="summary-card">
+                    <h3>Warehouse Capacity</h3>
+                    <div class="value">${data.priority3.warehouseCapacity || '70'}%</div>
+                </div>
+                <div class="summary-card">
+                    <h3>Partners Identified</h3>
+                    <div class="value">${data.priority4.partnersIdentified || '0'}</div>
+                </div>
+            `;
+            
+            // Generate summary text
+            const summaryText = document.getElementById('summaryText');
+            summaryText.innerHTML = `
+                <div style="margin-top: 20px;">
+                    <h3 style="margin-bottom: 12px;">Executive Summary - Week ${currentWeek}</h3>
+                    <p style="margin-bottom: 16px;"><strong>Report Date:</strong> ${data.reportDate}</p>
+                    <p style="margin-bottom: 16px;"><strong>Reported By:</strong> ${data.reportedBy}</p>
+                    <p style="margin-bottom: 16px;"><strong>Overall Status:</strong> <span class="status-badge status-${data.overall.status === 'on-track' ? 'on-track' : data.overall.status === 'at-risk' ? 'at-risk' : 'delayed'}">${data.overall.status}</span></p>
+                    
+                    <h4 style="margin-top: 20px; margin-bottom: 8px;">Priority Highlights:</h4>
+                    <ul style="margin-left: 20px; margin-bottom: 16px;">
+                        <li><strong>Coordination:</strong> ${data.priority1.standupAttendance || 'N/A'}% attendance, ${data.priority1.coordDelay || 'N/A'} hrs avg delay</li>
+                        <li><strong>GPS Fleet:</strong> ${data.priority2.gpsVehicles || '0'} vehicles equipped, ${data.priority2.gpsStage || 'N/A'} stage</li>
+                        <li><strong>Warehouse:</strong> ${data.priority3.warehouseCapacity || 'N/A'}% capacity, ${data.priority3.wmsStage || 'N/A'} stage</li>
+                        <li><strong>Partnerships:</strong> ${data.priority4.partnersIdentified || '0'} partners mapped, ${data.priority4.partnerMeetings || '0'} meetings</li>
+                    </ul>
+                    
+                    <h4 style="margin-top: 20px; margin-bottom: 8px;">Top Wins:</h4>
+                    <p style="white-space: pre-wrap; margin-bottom: 16px;">${data.overall.topWins}</p>
+                    
+                    <h4 style="margin-top: 20px; margin-bottom: 8px;">Top Blockers:</h4>
+                    <p style="white-space: pre-wrap; margin-bottom: 16px;">${data.overall.topBlockers}</p>
+                    
+                    ${data.overall.executiveSupport ? `
+                        <h4 style="margin-top: 20px; margin-bottom: 8px;">Executive Support Needed:</h4>
+                        <p style="white-space: pre-wrap; margin-bottom: 16px;">${data.overall.executiveSupport}</p>
+                    ` : ''}
+                </div>
+            `;
+            
+            document.getElementById('summarySection').classList.add('show');
+            document.getElementById('summarySection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function printSummary() {
+            window.print();
+        }
+
+        function downloadSummary() {
+            const data = formData[`week${currentWeek}`] || saveCurrentWeek();
+            
+            let reportText = `TAGADDOD PHASE 3 IMPLEMENTATION - WEEK ${currentWeek} FOLLOW-UP REPORT\n`;
+            reportText += `${'='.repeat(70)}\n\n`;
+            reportText += `Report Date: ${data.reportDate}\n`;
+            reportText += `Reported By: ${data.reportedBy}\n`;
+            reportText += `Overall Status: ${data.overall.status}\n\n`;
+            
+            reportText += `PRIORITY 1: ORGANIZATIONAL COORDINATION\n${'-'.repeat(70)}\n`;
+            reportText += `Daily Standup Status: ${data.priority1.standupStatus}\n`;
+            reportText += `Attendance: ${data.priority1.standupAttendance}%\n`;
+            reportText += `Avg Coordination Delay: ${data.priority1.coordDelay} hours\n`;
+            reportText += `CBO/COO Escalations: ${data.priority1.escalations}\n`;
+            reportText += `Progress: ${data.priority1.progress}\n`;
+            reportText += `Challenges: ${data.priority1.challenges}\n`;
+            reportText += `Next Week: ${data.priority1.next}\n\n`;
+            
+            reportText += `PRIORITY 2: FLEET GPS TRACKING\n${'-'.repeat(70)}\n`;
+            reportText += `Implementation Stage: ${data.priority2.gpsStage}\n`;
+            reportText += `GPS-Enabled Vehicles: ${data.priority2.gpsVehicles}\n`;
+            reportText += `Contract Status: ${data.priority2.gpsContract}\n`;
+            reportText += `Training Complete: ${data.priority2.gpsTraining}\n`;
+            reportText += `Progress: ${data.priority2.progress}\n`;
+            reportText += `Challenges: ${data.priority2.challenges}\n`;
+            reportText += `Next Week: ${data.priority2.next}\n\n`;
+            
+            reportText += `PRIORITY 3: WAREHOUSE CAPACITY & WMS\n${'-'.repeat(70)}\n`;
+            reportText += `WMS Stage: ${data.priority3.wmsStage}\n`;
+            reportText += `Capacity Utilization: ${data.priority3.warehouseCapacity}%\n`;
+            reportText += `Inventory Accuracy: ${data.priority3.inventoryAccuracy}%\n`;
+            reportText += `Processing Dwell Time: ${data.priority3.dwellTime} hours\n`;
+            reportText += `Progress: ${data.priority3.progress}\n`;
+            reportText += `Challenges: ${data.priority3.challenges}\n`;
+            reportText += `Next Week: ${data.priority3.next}\n\n`;
+            
+            reportText += `PRIORITY 4: STRATEGIC PARTNERSHIPS\n${'-'.repeat(70)}\n`;
+            reportText += `Partnership Stage: ${data.priority4.partnerStage}\n`;
+            reportText += `Partners Identified: ${data.priority4.partnersIdentified}\n`;
+            reportText += `Meetings Completed: ${data.priority4.partnerMeetings}\n`;
+            reportText += `Agreements in Progress: ${data.priority4.agreementsProgress}\n`;
+            reportText += `Partner List: ${data.priority4.partnerList}\n`;
+            reportText += `Progress: ${data.priority4.progress}\n`;
+            reportText += `Challenges: ${data.priority4.challenges}\n`;
+            reportText += `Next Week: ${data.priority4.next}\n\n`;
+            
+            reportText += `OVERALL ASSESSMENT\n${'-'.repeat(70)}\n`;
+            reportText += `Top Wins:\n${data.overall.topWins}\n\n`;
+            reportText += `Top Blockers:\n${data.overall.topBlockers}\n\n`;
+            reportText += `Executive Support Needed:\n${data.overall.executiveSupport}\n\n`;
+            reportText += `Additional Notes:\n${data.overall.additionalNotes}\n`;
+            
+            const blob = new Blob([reportText], {type: 'text/plain'});
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `Tagaddod-Phase3-Week${currentWeek}-Report-${data.reportDate}.txt`;
+            link.click();
+        }
+
+        // Auto-save every 30 seconds
+        setInterval(() => {
+            saveCurrentWeek();
+        }, 30000);
+
+        // Set today's date as default
+        document.getElementById('reportDate').valueAsDate = new Date();
+    </script>
+</body>
+</html>
